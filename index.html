@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-Week Health & Mobility Plan</title>
+    <!-- Poppins Font from Google Fonts --><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the new theme */
+        :root {
+            --color-primary: #1A1A2E; /* Dark blue/black for text */
+            --color-secondary: #007bff; /* Bright blue for accents/buttons */
+            --color-background-light: #F7F9FC; /* Off-white, light grey background */
+            --color-background-card: #FFFFFF; /* White for cards */
+            --color-text-subtle: #6C757D; /* Grey for subtle text */
+            --color-border: #E0E0E0; /* Light grey for borders */
+            --color-hover: #E8F4FF; /* Light blue for hover effects */
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-background-light);
+            color: var(--color-primary);
+        }
+        .container {
+            max-width: 1024px; /* Slightly wider max-width */
+            margin-left: auto;
+            margin-right: auto;
+            padding: 1rem; /* Default for mobile */
+        }
+        @media (min-width: 640px) { /* sm breakpoint */
+            .container {
+                padding: 2rem; /* Increased padding for tablet/desktop */
+            }
+        }
+        .nav-link {
+            padding: 0.75rem 0.5rem; /* Reduced horizontal padding for mobile tabs */
+            color: var(--color-primary);
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease-in-out;
+            font-size: 0.875rem; /* text-sm on mobile */
+        }
+        @media (min-width: 640px) { /* sm breakpoint */
+            .nav-link {
+                padding: 0.75rem 1.5rem; /* Restore padding on desktop */
+                font-size: 1rem;
+            }
+        }
+        .nav-link:hover {
+            color: var(--color-secondary);
+            border-bottom-color: var(--color-secondary);
+        }
+        .nav-link.active {
+            color: var(--color-secondary);
+            border-bottom-color: var(--color-secondary);
+            font-weight: 600;
+        }
+        h1, h2 {
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+        .card {
+            background-color: var(--color-background-card);
+            border: 1px solid var(--color-border);
+            border-radius: 1.25rem; /* More rounded corners */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); /* Softer shadow */
+            padding: 1.25rem; /* Slightly reduced padding for mobile */
+        }
+        @media (min-width: 640px) {
+             .card { padding: 1.75rem; }
+        }
+        .button-primary {
+            background-color: var(--color-secondary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem; /* Rounded button */
+            font-weight: 500;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .button-primary:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+        .workout-button {
+            padding: 0.75rem 0.5rem; /* Increased vertical, reduced horizontal padding for better tap target */
+            border-radius: 0.75rem;
+            font-weight: 500;
+            background-color: var(--color-background-card);
+            border: 1px solid var(--color-border);
+            color: var(--color-primary);
+            transition: all 0.2s ease-in-out;
+            text-align: center;
+        }
+        .workout-button:hover {
+            background-color: var(--color-hover);
+            border-color: var(--color-secondary);
+            color: var(--color-secondary);
+        }
+        .workout-button.active {
+            background-color: var(--color-secondary);
+            color: white;
+            border-color: var(--color-secondary);
+            box-shadow: 0 2px 5px rgba(0, 123, 255, 0.2);
+        }
+        .routine-step {
+            border-left: 4px solid var(--color-secondary);
+            padding-left: 1rem; /* Slightly reduced for mobile */
+            margin-bottom: 1rem;
+        }
+        .total-display {
+            background-color: var(--color-hover);
+            border: 1px solid var(--color-secondary);
+            color: var(--color-primary);
+            border-radius: 1.25rem;
+            padding: 1.25rem; /* Reduced padding for mobile */
+            margin-top: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.1);
+        }
+        
+        /* --- Styles for Modal and Meal Selection Buttons --- */
+        .option-button.active-meal-option {
+            background-color: var(--color-secondary) !important;
+            color: white !important;
+            border-color: var(--color-secondary) !important;
+            box-shadow: 0 2px 5px rgba(0, 123, 255, 0.3) !important;
+        }
+
+        /* --- New Calendar Styles --- */
+        .calendar-day {
+            @apply p-1 rounded-lg text-center transition duration-150 relative; /* Reduced padding for smaller targets */
+            background-color: var(--color-background-card);
+            border: 1px solid var(--color-border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .calendar-day-date {
+            @apply font-bold text-base sm:text-lg; /* Smaller font on mobile */
+        }
+        .calendar-day.today {
+            @apply cursor-pointer bg-blue-100 border-2 border-blue-500 scale-105;
+        }
+        .calendar-day:not(.today) {
+            @apply cursor-default;
+        }
+        .calendar-day.completed {
+            background-color: #d1fae5;
+            border-color: #10b981;
+        }
+        .calendar-day.completed .checkmark {
+            @apply block text-green-600;
+        }
+        .calendar-day.missed-day {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #b91c1c;
+        }
+        .calendar-day.missed-day .checkmark {
+            @apply block text-red-600;
+        }
+        .checkmark {
+            @apply hidden absolute top-0 right-0 text-lg font-bold; /* Adjusted position for smaller screens */
+        }
+        .calendar-month-header {
+            @apply text-xl sm:text-3xl font-extrabold text-blue-700 mt-6 mb-4 pb-2 border-b-2 border-blue-200 col-span-7;
+        }
+    </style>
+    <!-- Firebase Imports: Consolidated into one module script for proper scoping -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Log level for debugging Firestore issues
+        setLogLevel('debug'); 
+
+        // Global Firebase Variables (Mandatory inclusion)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Firebase variables
+        let db;
+        let auth;
+        let userId = null;
+
+        // Progress state: Map of 'YYYY-MM-DD' -> boolean
+        let progressData = {}; 
+        const PROGRESS_COLLECTION = 'progress'; 
+        const PROGRESS_DOC_ID = 'completion_data'; 
+        
+        // --- UTILITY FUNCTIONS (Defined first to be used by constants below) ---
+        function formatDate(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+        function getMonthName(date) {
+            return date.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+        }
+        
+        // Use a fixed date for "Today" (November 15, 2025) to ensure consistent behavior
+        const TODAY_DATE = new Date('2025-11-15T00:00:00'); 
+        const TODAY_DATE_KEY = formatDate(TODAY_DATE); 
+
+        // Expose functions to the global scope for use in inline HTML
+        window.showSection = showSection;
+        window.closeModal = closeModal;
+        window.handleMealSelection = handleMealSelection;
+        window.toggleDayCompletion = toggleDayCompletion;
+        
+        // --- UTILITY FUNCTIONS ---
+        function updateAuthStatus(message, isError = false) {
+            const statusEl = document.getElementById('auth-status');
+            if (statusEl) {
+                statusEl.textContent = message;
+                statusEl.className = isError 
+                    ? 'text-center text-sm font-medium text-red-500 mb-4' 
+                    : 'text-center text-sm font-medium text-green-600 mb-4';
+            }
+        }
+        
+        // --- FIREBASE & PROGRESS TRACKER FUNCTIONS ---
+        
+        async function initializeFirebase() {
+            if (!firebaseConfig) {
+                console.error("Firebase config is not available.");
+                updateAuthStatus("Error: Firebase configuration missing.", true);
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        updateAuthStatus(`Signed in. User ID: ${userId.substring(0, 8)}...`);
+                        loadProgress();
+                    } else if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                });
+            } catch (error) {
+                console.error("Firebase initialization or sign-in failed:", error);
+                updateAuthStatus(`Error signing in: ${error.code}`, true);
+            }
+        }
+
+        function loadProgress() {
+            if (!db || !userId) return;
+
+            // Path: /artifacts/{appId}/users/{userId}/progress/completion_data
+            const userProgressDocRef = doc(db, 'artifacts', appId, 'users', userId, PROGRESS_COLLECTION, PROGRESS_DOC_ID);
+
+            onSnapshot(userProgressDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    // Firestore stores data as a map/object
+                    progressData = docSnap.data().completion || {};
+                } else {
+                    progressData = {};
+                }
+                renderCalendar();
+            }, (error) => {
+                console.error("Error loading progress data:", error);
+                updateAuthStatus("Error loading progress data.", true);
+            });
+        }
+
+        async function saveProgress(dateKey, isCompleted) {
+            if (!db || !userId) {
+                console.error("Database or User ID not ready.");
+                return;
+            }
+
+            const userProgressDocRef = doc(db, 'artifacts', appId, 'users', userId, PROGRESS_COLLECTION, PROGRESS_DOC_ID);
+            
+            // Update the local state first
+            progressData[dateKey] = isCompleted;
+            
+            // Re-render to show the immediate change
+            renderCalendar(); 
+            
+            // Use an object to update the nested map field in Firestore
+            try {
+                await setDoc(userProgressDocRef, {
+                    completion: progressData
+                });
+            } catch (error) {
+                console.error("Error saving progress:", error);
+                // Revert local state if save fails and inform user
+                progressData[dateKey] = !isCompleted; 
+                renderCalendar();
+                alertUser("Failed to save progress. Please try again.");
+            }
+        }
+        
+        function toggleDayCompletion(dateKey, element) {
+            // Check if it is the current day (The user requirement)
+            if (dateKey !== TODAY_DATE_KEY) {
+                alertUser(`You can only check off the current day (${TODAY_DATE_KEY}) to ensure real-time progress!`);
+                return;
+            }
+
+            const isCurrentlyCompleted = progressData[dateKey] || false;
+            const newCompletedState = !isCurrentlyCompleted;
+
+            // Save new state to Firestore (which triggers loadProgress -> renderCalendar)
+            saveProgress(dateKey, newCompletedState);
+        }
+
+        function renderCalendar() {
+            const calendarGrid = document.getElementById('calendar-grid');
+            if (!calendarGrid) return;
+            
+            // Clear previous calendar content 
+            calendarGrid.innerHTML = '';
+            
+            // Start the calendar on Nov 1st to display missed days
+            const startDate = new Date(TODAY_DATE.getFullYear(), 10, 1); 
+            const endDate = new Date(TODAY_DATE.getFullYear(), 11, 31); // Dec 31st, 2025
+            
+            let currentDate = new Date(startDate);
+            let currentMonth = null;
+            
+            // Day names header (fixed)
+            calendarGrid.innerHTML += `
+                <div class="col-span-7 grid grid-cols-7 text-xs font-semibold text-gray-500 mb-2">
+                    <div class="text-center">Sun</div>
+                    <div class="text-center">Mon</div>
+                    <div class="text-center">Tue</div>
+                    <div class="text-center">Wed</div>
+                    <div class="text-center">Thu</div>
+                    <div class="text-center">Fri</div>
+                    <div class="text-center">Sat</div>
+                </div>
+            `;
+
+            // Loop through days from start date to end date
+            while (currentDate <= endDate) {
+                const dateKey = formatDate(currentDate);
+                const dayOfMonth = currentDate.getDate();
+                const dayOfWeek = currentDate.getDay(); // 0 (Sun) to 6 (Sat)
+                
+                // Add month header if it's a new month
+                if (currentDate.getMonth() !== currentMonth) {
+                    currentMonth = currentDate.getMonth();
+                    const monthName = getMonthName(currentDate);
+                    calendarGrid.innerHTML += `<div class="col-span-7 calendar-month-header">${monthName}</div>`;
+                    
+                    // Add empty cells for padding the start of the month/week
+                    for (let i = 0; i < dayOfWeek; i++) {
+                        calendarGrid.innerHTML += '<div class="p-2"></div>';
+                    }
+                }
+                
+                // Set today's date key to midnight for accurate comparison
+                const dateKeyDate = new Date(dateKey + 'T00:00:00'); 
+                const todayMidnight = new Date(TODAY_DATE_KEY + 'T00:00:00'); 
+                
+                const hasPassed = dateKeyDate < todayMidnight;
+                const isCompleted = progressData[dateKey];
+                const isToday = dateKey === TODAY_DATE_KEY;
+                
+                let classes = 'calendar-day';
+                let checkmark = '';
+
+                if (isToday) {
+                    classes += ' today';
+                } else if (hasPassed && !isCompleted) {
+                    classes += ' missed-day'; 
+                    checkmark = '&#10006;'; // X mark
+                } else if (isCompleted) {
+                    classes += ' completed';
+                    checkmark = '&#10003;'; // Checkmark
+                }
+                
+                // Add the day button, calling the globally exposed function
+                calendarGrid.innerHTML += `
+                    <div 
+                        class="${classes}"
+                        data-date-key="${dateKey}"
+                        onclick="toggleDayCompletion('${dateKey}', this)"
+                    >
+                        <span class="calendar-day-date">${dayOfMonth}</span>
+                        <span class="checkmark">${checkmark}</span>
+                    </div>
+                `;
+
+                // Move to the next day
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+        }
+        
+        // --- ALERT FUNCTION (Replaces window.alert()) ---
+        function alertUser(message) {
+            // Since we can't use alert(), we'll show a temporary message in the progress tracker status area
+            const statusEl = document.getElementById('auth-status');
+            const originalText = statusEl.textContent;
+            statusEl.textContent = `ALERT: ${message}`;
+            statusEl.className = 'text-center text-sm font-medium text-orange-500 mb-4';
+
+            setTimeout(() => {
+                // Restore original status text after 3 seconds
+                if (userId) {
+                    updateAuthStatus(`Signed in. User ID: ${userId.substring(0, 8)}...`);
+                } else {
+                    updateAuthStatus(originalText, originalText.includes('Error'));
+                }
+            }, 3000);
+        }
+
+        // --- DIET PLAN FUNCTIONS (Unchanged logic) ---
+        const MEAL_OPTIONS = [
+            {
+                name: "Breakfast",
+                target: "250 - 300 Calories",
+                options: [
+                    { id: 1, text: "Protein Smoothie: (260 Cal, 20g Prot) Plant-based protein powder, berries, spinach, unsweetened soy milk.", cal: 260, prot: 20 },
+                    { id: 2, text: "Savory Tofu Scramble: (280 Cal, 18g Prot) Tofu scrambled with turmeric/peppers, 1 tsp oil. (Serve with 1 slice toast for +80 cal).", cal: 280, prot: 18 },
+                    { id: 3, text: "Loaded Cottage Cheese: (190 Cal, 25g Prot) 1/2 cup 1% cottage cheese with cucumber/tomato/chives.", cal: 190, prot: 25 },
+                    { id: 4, text: "Peanut Butter Banana Oats: (290 Cal, 10g Prot) 1/2 cup cooked oats, 1 Tbsp natural peanut butter, 1/2 small banana.", cal: 290, prot: 10 },
+                    { id: 5, text: "Whole Wheat Hummus Toast: (270 Cal, 10g Prot) 1 whole-wheat toast/bagel thin topped with 2 Tbsp hummus and sliced vegetables.", cal: 270, prot: 10 }
+                ]
+            },
+            {
+                name: "Snack (AM/PM)",
+                target: "90 - 160 Calories",
+                options: [
+                    { id: 1, text: "Fruit & Nuts: (150 Cal, 5g Prot) 1 large apple or 1 cup grapes with 10 almonds or 5 walnuts.", cal: 150, prot: 5 },
+                    { id: 2, text: "Plain Greek Yogurt: (150 Cal, 18g Prot) 3/4 cup plain 0% Greek yogurt (unsweetened).", cal: 150, prot: 18 },
+                    { id: 3, text: "Roasted Chickpeas: (120 Cal, 7g Prot) 1/2 cup roasted chickpeas seasoned with paprika and salt.", cal: 120, prot: 7 },
+                    { id: 4, text: "Hummus & Veggies: (130 Cal, 5g Prot) 4 Tbsp hummus with 1 cup raw celery, carrots, or sliced peppers.", cal: 130, prot: 5 },
+                    { id: 5, text: "Low-Fat String Cheese: (80 Cal, 7g Prot) 1 low-fat string cheese stick.", cal: 80, prot: 7 }
+                ]
+            },
+            {
+                name: "Lunch",
+                target: "300 - 375 Calories",
+                options: [
+                    { id: 1, text: "Tofu Salad Sandwich: (360 Cal, 19g Prot) Tofu 'egg-less' salad (mashed tofu, mustard) on 2 slices whole-wheat bread and greens.", cal: 360, prot: 19 },
+                    { id: 2, text: "Protein Pasta Salad: (350 Cal, 22g Prot) 1/2 cup cooked lentil pasta, diced veggies, light Italian dressing (1 Tbsp).", cal: 350, prot: 22 },
+                    { id: 3, text: "Large Bean & Veggie Chili: (310 Cal, 17g Prot) 1.5 cups chili (kidney beans, tomatoes, spices).", cal: 310, prot: 17 },
+                    { id: 4, text: "Quinoa & Black Bean Bowl: (375 Cal, 15g Prot) 1/2 cup quinoa, 1/2 cup black beans, 1 cup salsa, lime juice.", cal: 375, prot: 15 },
+                    { id: 5, text: "Peanut Tofu Wrap: (380 Cal, 20g Prot) Whole-wheat tortilla with 3oz baked tofu, 2 Tbsp light peanut sauce, shredded veggies.", cal: 380, prot: 20 }
+                ]
+            },
+            {
+                name: "Dinner",
+                target: "325 - 400 Calories",
+                options: [
+                    { id: 1, text: "Tempeh/Tofu Skewers: (380 Cal, 25g Prot) 4oz baked tempeh/tofu chunks, vegetable skewers, 1 cup green beans.", cal: 380, prot: 25 },
+                    { id: 2, text: "Loaded Baked Potato: (340 Cal, 16g Prot) Small baked sweet potato, 1/2 cup baked beans, 1 Tbsp Greek yogurt 'sour cream'.", cal: 340, prot: 16 },
+                    { id: 3, text: "Lentil Curry with Rice: (390 Cal, 20g Prot) 1.5 cups lentil curry (light base), 1/3 cup cooked brown rice.", cal: 390, prot: 20 },
+                    { id: 4, text: "Chickpea 'Tuna' Salad: (350 Cal, 18g Prot) 1 cup mashed chickpeas, celery, 1 Tbsp low-fat vegan mayo/yogurt. Served over greens.", cal: 350, prot: 18 },
+                    { id: 5, text: "Veggie Burger (on Bun): (330 Cal, 14g Prot) 1 bean/lentil patty on a whole-wheat bun with lettuce/tomato/pickle.", cal: 330, prot: 14 }
+                ]
+            }
+        ];
+        
+        // Initialize state for selected meal options
+        let selectedMeals = {};
+        MEAL_OPTIONS.forEach(meal => {
+            selectedMeals[meal.name] = meal.options[0];
+        });
+
+        function showModal(title, target, description) {
+            const modal = document.getElementById('meal-modal');
+            const modalContent = document.getElementById('modal-content');
+
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-target').textContent = target;
+            document.getElementById('modal-description').textContent = description;
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('meal-modal');
+            const modalContent = document.getElementById('modal-content');
+
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            modal.classList.remove('opacity-100');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function handleMealSelection(mealName, optionId) {
+            const meal = MEAL_OPTIONS.find(m => m.name === mealName);
+            const option = meal.options.find(o => o.id === optionId);
+
+            if (!option) return;
+
+            selectedMeals[mealName] = option;
+            updateTotals();
+
+            document.getElementById(`selected-meal-${mealName.replace(/\s/g, '-')}`).textContent = option.text;
+
+            // Update modal content before showing
+            const modalTitle = `${mealName} - Option ${option.id}`;
+            const modalTarget = `Target: ${meal.target} | Calories: ${option.cal} | Protein: ${option.prot}g`;
+            const modalDescription = option.text;
+
+            const mealDivId = mealName.replace(/\s/g, '-');
+            const currentMealCard = document.getElementById(`card-${mealDivId}`);
+            if (currentMealCard) {
+                const buttons = currentMealCard.querySelectorAll('.option-button');
+                buttons.forEach(btn => {
+                     btn.classList.remove('active-meal-option');
+                     if (parseInt(btn.dataset.mealId) === optionId) {
+                         btn.classList.add('active-meal-option');
+                     }
+                });
+            }
+            
+            showModal(modalTitle, modalTarget, modalDescription);
+        }
+
+        function renderMealOptions() {
+            const container = document.getElementById('meal-options-container');
+            container.innerHTML = '';
+
+            MEAL_OPTIONS.forEach(meal => {
+                const defaultOption = selectedMeals[meal.name];
+                const mealDivId = meal.name.replace(/\s/g, '-');
+                
+                const optionButtonsHtml = meal.options.map(option =>
+                    `<button 
+                        data-meal-id="${option.id}" 
+                        class="option-button w-1/5 py-3 border rounded-lg text-lg font-bold bg-white hover:bg-blue-100 transition duration-150 ${option.id === defaultOption.id ? 'active-meal-option' : ''}" 
+                        onclick="handleMealSelection('${meal.name}', ${option.id})"
+                    >
+                        ${option.id}
+                    </button>`
+                ).join('');
+                
+                const mealDiv = document.createElement('div');
+                mealDiv.className = 'card';
+                mealDiv.id = `card-${mealDivId}`;
+
+                mealDiv.innerHTML = `
+                    <h2 class="text-xl sm:text-2xl font-semibold mb-3 text-gray-800">${meal.name}</h2>
+                    <p class="text-sm text-gray-500 mb-4">Target: ${meal.target}</p>
+                    <div class="mb-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                        <p class="text-sm font-medium text-blue-700">Currently Selected:</p>
+                        <p id="selected-meal-${mealDivId}" class="font-semibold text-gray-800 text-sm sm:text-base">${defaultOption.text}</p>
+                    </div>
+                    <p class="font-medium text-gray-700 mb-2">Click to select:</p>
+                    <div class="flex space-x-2 justify-between">
+                        ${optionButtonsHtml}
+                    </div>
+                `;
+                container.appendChild(mealDiv);
+            });
+
+            updateTotals();
+        }
+
+        function updateTotals() {
+            let totalCal = 0;
+            let totalProt = 0;
+
+            for (const key in selectedMeals) {
+                if (selectedMeals[key]) {
+                    totalCal += selectedMeals[key].cal;
+                    totalProt += selectedMeals[key].prot;
+                }
+            }
+
+            document.getElementById('total-calories').textContent = `${totalCal} Calories`;
+            document.getElementById('total-protein').textContent = `${totalProt}g Protein`;
+        }
+
+        // --- WORKOUT PLAN FUNCTIONS (Unchanged logic) ---
+        const WORKOUT_ROUTINES = {
+            "Monday": {
+                focus: "Cardio + Mobility",
+                duration: "45 Minutes",
+                routine: [
+                    { step: "Warm-up (5 min)", details: "Light marching in place, arm circles, gentle leg swings. Focus on getting the joints lubricated and muscles warm." },
+                    { step: "Cardio Workout (35 min)", details: "35 minutes of steady-state exercise: Brisk walking (aim for 3.5-4 mph), light cycling, or swimming. Maintain a pace where talking is possible but singing is difficult." },
+                    { step: "Cool-down & Stretch (5 min)", details: "Slow walk/march, followed by gentle static stretches: Quadriceps stretch, calf stretch, and holding a hamstring stretch for 30 seconds each side." }
+                ]
+            },
+            "Tuesday": {
+                focus: "Strength & Toning (Lower Intensity)",
+                duration: "30 Minutes",
+                routine: [
+                    { step: "Warm-up (5 min)", details: "Jumping jacks (modified to stepping), high knees, and light arm circles." },
+                    { step: "Toning Routine (2 sets of 10-12 reps)", details: "Perform 2 sets of each: Squats to Chair, Wall Push-ups, Dumbbell Rows (light weights), Overhead Arm Reach (light weights), and Glute Bridges. Rest 60 seconds between sets." },
+                    { step: "Cool-down (5 min)", details: "Cat-Cow stretches on hands and knees, child's pose, and shoulder rolls." }
+                ]
+            },
+            "Wednesday": {
+                focus: "Active Rest & Mobility (Yoga/Stretching)",
+                duration: "20-30 Minutes",
+                routine: [
+                    { step: "Activity Focus", details: "Gentle Stretching or Mobility Work. Suggested Activities: Beginner Chair Yoga, Yin Yoga, or a gentle Pilates flow. The goal is recovery and improving range of motion, not burning calories." },
+                    { step: "Core Focus", details: "Spend 5 minutes focusing on mindful breathing and deep abdominal bracing (drawing the navel toward the spine)." },
+                    { step: "Suggestion", details: "Use one of the recommended beginner Chair Yoga videos for full guidance." }
+                ]
+            },
+            "Thursday": {
+                focus: "Cardio (Intervals)",
+                duration: "40 Minutes",
+                routine: [
+                    { step: "Warm-up (5 min)", details: "Light activity (walk/march) to prepare the body." },
+                    { step: "Interval Workout (30 min)", details: "Repeat the following cycle 10 times: **2 minutes** at a moderate pace, followed by **1 minute** at a faster, challenging pace (where holding a conversation is difficult)." },
+                    { step: "Cool-down & Stretch (5 min)", details: "Slow, steady walk. Hold gentle stretches for hips and legs (Standing Quad Stretch, Hamstring stretch)." }
+                ]
+            },
+            "Friday": {
+                focus: "Strength, Toning & Mobility",
+                duration: "45 Minutes",
+                routine: [
+                    { step: "Warm-up (5 min)", details: "Dynamic movements: Torso twists, marching in place, lunges without weight (8 per side)." },
+                    { step: "Toning Routine (3 sets of 10 reps)", details: "Increase to 3 sets today: Squats to Chair, Wall Push-ups, Dumbbell Rows, Overhead Arm Reach, and **add** Bird-Dog (10 reps per side). Rest 45 seconds between sets." },
+                    { step: "Cool-down & Mobility (10 min)", details: "Extended gentle mobility work: 3 minutes of seated forward fold, 3 minutes of butterfly stretch, 4 minutes focusing on ankle and wrist rotations." }
+                ]
+            },
+            "Saturday": {
+                focus: "Long, Enjoyable Walk/Activity",
+                duration: "45 - 60 Minutes",
+                routine: [
+                    { step: "Activity", details: "Choose a favorite activity (walk in a park, light hike, bike ride). The goal is to be active and enjoy the movement at a sustainable, comfortable pace." },
+                    { step: "Hydration Note", details: "Ensure adequate water intake before, during, and after this longer session." },
+                    { step: "Flexibility", details: "Finish with 5 minutes of mindful, gentle stretching." }
+                ]
+            },
+            "Sunday": {
+                focus: "Rest & Recovery",
+                duration: "None (Optional Light Stretch)",
+                routine: [
+                    { step: "Focus", details: "Complete rest is essential for muscle repair and preventing burnout. The body needs time to adapt to the new routine." },
+                    { step: "Optional Activity", details: "If feeling stiff, perform a very light, 10-minute stretch routine (focusing on the neck, shoulders, and hips)." },
+                    { step: "Nutrition Note", details: "Maintain the calorie goals even on rest days to ensure the weekly deficit remains consistent." }
+                ]
+            }
+        };
+
+        function renderWorkoutButtons() {
+            const container = document.getElementById('day-buttons');
+            container.innerHTML = '';
+            const days = Object.keys(WORKOUT_ROUTINES);
+
+            days.forEach(day => {
+                const button = document.createElement('button');
+                button.textContent = day;
+                button.className = 'workout-button';
+                button.onclick = () => showRoutine(day, button);
+                button.id = `btn-${day}`;
+                container.appendChild(button);
+            });
+
+            showRoutine('Monday', document.getElementById('btn-Monday'));
+        }
+
+        function showRoutine(day) {
+            const routineData = WORKOUT_ROUTINES[day];
+            const displayTitle = document.getElementById('routine-day-title');
+            const displayDetails = document.getElementById('routine-details');
+            const buttons = document.querySelectorAll('.workout-button');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const activeBtn = document.getElementById(`btn-${day}`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+
+            displayTitle.innerHTML = `${day}: <span class="text-blue-600">${routineData.focus}</span> <span class="text-gray-500 text-base sm:text-lg font-normal">(${routineData.duration})</span>`;
+            displayDetails.innerHTML = '';
+
+            routineData.routine.forEach(item => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'routine-step';
+                stepDiv.innerHTML = `
+                    <h3>${item.step}</h3>
+                    <p>${item.details}</p>
+                `;
+                displayDetails.appendChild(stepDiv);
+            });
+        }
+
+        function showSection(section) {
+            const sections = ['diet', 'workout', 'progress'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`${sec}-section`);
+                const tab = document.getElementById(`${sec}-tab`);
+                if (el && tab) {
+                    if (sec === section) {
+                        el.classList.remove('hidden');
+                        tab.classList.add('active');
+                    } else {
+                        el.classList.add('hidden');
+                        tab.classList.remove('active');
+                    }
+                }
+            });
+        }
+        
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            renderMealOptions();
+            renderWorkoutButtons();
+            showSection('diet'); 
+            
+            initializeFirebase(); 
+        };
+    </script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
+
+    <!-- Navigation Bar (Responsive Spacing) --><nav class="bg-white shadow-lg sticky top-0 z-10 py-3 sm:py-4">
+        <div class="container flex justify-center">
+            <!-- Adjusted spacing for mobile screens -->
+            <div class="flex space-x-2 sm:space-x-4 md:space-x-8">
+                <button id="diet-tab" class="nav-link" onclick="showSection('diet')">
+                    Diet
+                </button>
+                <button id="workout-tab" class="nav-link" onclick="showSection('workout')">
+                    Workout
+                </button>
+                <button id="progress-tab" class="nav-link" onclick="showSection('progress')">
+                    Progress
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-6 sm:py-8">
+
+        <!-- 1. Diet Section (Responsive grid maintained) -->
+        <div id="diet-section" class="content-section hidden">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-6 text-center text-gray-800">Your Personalized Meal Plan</h1>
+            <p class="mb-8 text-center text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Click on any numbered button below to view the meal description and automatically select it for your daily total.</p>
+
+            <div id="meal-options-container" class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-8">
+                <!-- Meal blocks will be injected here by JavaScript --></div>
+
+            <div class="total-display text-center">
+                <h3>Daily Calorie & Protein Totals</h3>
+                <p id="total-calories" class="text-2xl sm:text-3xl font-bold mt-1 text-gray-800">0 Calories</p>
+                <p id="total-protein" class="text-lg sm:text-xl mt-1 text-gray-700">0g Protein</p>
+            </div>
+        </div>
+
+        <!-- 2. Workout Section (Responsive Buttons) -->
+        <div id="workout-section" class="content-section hidden">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-6 text-center text-gray-800">Your Weekly Workout Routine</h1>
+            <p class="mb-8 text-center text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Click on any day below to reveal your full routine.</p>
+
+            <!-- Day Selection Buttons (Responsive grid) -->
+            <div id="day-buttons" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2 sm:gap-3 mb-8">
+                <!-- Buttons will be injected here by JavaScript --></div>
+
+            <!-- Routine Display -->
+            <div id="routine-display" class="card">
+                <h2 id="routine-day-title" class="text-xl sm:text-3xl font-semibold mb-5 text-center text-gray-800">Select a Day to View the Routine</h2>
+                <div id="routine-details" class="text-gray-700 space-y-4">
+                    <p class="text-center text-base sm:text-lg text-gray-600">Choose a day from the buttons above to get started with your workout!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 3. Progress Tracker Section -->
+        <div id="progress-section" class="content-section hidden">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-6 text-center text-gray-800">8-Week Progress Tracker</h1>
+            <p class="mb-6 text-center text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Complete your goal for the day and check it off below! You can only mark the **current day** (highlighted in blue) as completed.</p>
+            
+            <div id="calendar-container" class="card">
+                <p id="auth-status" class="text-center text-sm font-medium text-red-500 mb-4">Loading authentication...</p>
+                <!-- Calendar Grid (Fixed 7 columns for consistency, relies on fluid width) -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-2 sm:gap-3 mt-4">
+                    <!-- Calendar content will be generated here by renderCalendar() -->
+                </div>
+            </div>
+        </div>
+        
+    </main>
+
+    <!-- Meal Detail Modal -->
+    <div id="meal-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-gray-900 bg-opacity-75 flex items-center justify-center transition-opacity duration-300">
+        <!-- Modal adjusted to take less vertical space on mobile -->
+        <div class="card w-full max-w-xl mx-2 my-10 sm:mx-4 transform scale-95 opacity-0" id="modal-content">
+            <h2 id="modal-title" class="text-xl sm:text-3xl font-bold mb-4 text-blue-600"></h2>
+            <p id="modal-target" class="text-xs sm:text-md text-gray-500 mb-6"></p>
+            <div class="space-y-4">
+                <p class="font-semibold text-gray-800">Description:</p>
+                <p id="modal-description" class="text-sm sm:text-base text-gray-700 leading-relaxed"></p>
+            </div>
+            <button onclick="closeModal()" class="mt-8 button-primary w-full">
+                Close & Confirm Selection
+            </button>
+        </div>
+    </div>
+</body>
+</html>
